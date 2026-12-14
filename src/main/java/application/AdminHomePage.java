@@ -41,6 +41,7 @@ public class AdminHomePage {
             alert.showAndWait();
         });
 
+
         // Button to navigate to the Question Page
         Button questionPageButton = new Button("Go to Question Page");
         questionPageButton.setOnAction(e -> new QuestionPage(databaseHelper).show(primaryStage));

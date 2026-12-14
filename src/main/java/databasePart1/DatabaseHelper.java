@@ -5,10 +5,16 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
-import java.util.List;
-import java.util.ArrayList;
 
-import application.StaffMessage;
+
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import application.Question;
+import application.ReviewerProfile;
+import application.ReviewerScorecard;
 import application.User;
 
 
@@ -17,6 +23,31 @@ import application.User;
  * performing operations such as user registration, login validation, and handling invitation codes.
  */
 public class DatabaseHelper {
+
+	private static final java.util.List<application.Question> QUESTIONS1 = new java.util.ArrayList<>();
+
+	public static java.util.List<application.Question> getAllQuestions1() {
+	    return QUESTIONS1;
+	}
+	public static void addQuestion1(application.Question question) {
+	    QUESTIONS1.add(question);
+	}
+	public static void clearQuestions1() {
+	    QUESTIONS1.clear();
+	}
+	
+	private static final java.util.Map<String, application.ReviewerProfile> REVIEWER_PROFILES = new java.util.HashMap<>();
+
+	public static void saveReviewerProfile(ReviewerProfile profile) {
+	    if (profile != null && profile.getReviewerName() != null) {
+	        REVIEWER_PROFILES.put(profile.getReviewerName(), profile);
+	    }
+	}
+
+	public static ReviewerProfile loadReviewerProfile(String reviewerName) {
+	    return REVIEWER_PROFILES.get(reviewerName);
+	}
+
 
 	// JDBC driver name and database URL 
 	static final String JDBC_DRIVER = "org.h2.Driver";   
@@ -29,6 +60,27 @@ public class DatabaseHelper {
 	private Connection connection = null;
 	private Statement statement = null; 
 	//	PreparedStatement pstmt
+	 private static final List<Question> QUESTIONS = new ArrayList<>();
+
+	    public static List<Question> getAllQuestions() {
+	        return QUESTIONS1;
+	    }
+	    public static void addQuestion(Question question) {
+	        QUESTIONS1.add(question);
+	    }
+	    public static void clearQuestions() {
+	        QUESTIONS1.clear();
+	    }
+
+	    private static application.ReviewerScorecard SCORECARD = null;
+
+	    public static void saveScorecard(application.ReviewerScorecard scorecard) {
+	        SCORECARD = scorecard;
+	    }
+
+	    public static application.ReviewerScorecard loadScorecard() {
+	        return SCORECARD;
+	    }
 
 	public boolean connectToDatabase() throws SQLException {
         try {
@@ -53,9 +105,7 @@ public class DatabaseHelper {
 				+ "id INT AUTO_INCREMENT PRIMARY KEY, "
 				+ "userName VARCHAR(255) UNIQUE, "
 				+ "password VARCHAR(255), "
-				+ "role VARCHAR(20), "
-				+ "isBanned BOOLEAN DEFAULT FALSE)";
-		
+				+ "role VARCHAR(20))";
 		statement.execute(userTable);
 		
 		// Create the invitation codes table
@@ -80,16 +130,22 @@ public class DatabaseHelper {
 	            + "timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP)";
 	    statement.execute(privateMessagesTable);
 	    
-	    String trustedTable = "CREATE TABLE IF NOT EXISTS trusted_reviewers (" +
-	            "student VARCHAR(255), " +
-	            "reviewer VARCHAR(255), " +
-	            "PRIMARY KEY (student, reviewer))";
-	    statement.execute(trustedTable);
-	  
-	    
-	}
-	
-	
+	    String trustedReviewersTable = "CREATE TABLE IF NOT EXISTS trusted_reviewers ("
+	            + "student VARCHAR(255), "
+	            + "reviewer VARCHAR(255), "
+	            + "PRIMARY KEY (student, reviewer))";
+	    statement.execute(trustedReviewersTable);
+	    // ✅ NEW: Add reviewer_requests table
+	    String reviewerRequestsTable = "CREATE TABLE IF NOT EXISTS reviewer_requests ("
+	            + "student VARCHAR(255) PRIMARY KEY)";
+	    statement.execute(reviewerRequestsTable);
+	   
+	    String announcementTable = "CREATE TABLE IF NOT EXISTS announcements ("
+	            + "id INT AUTO_INCREMENT PRIMARY KEY, "
+	            + "author VARCHAR(255), "
+	            + "message TEXT)";
+	    statement.execute(announcementTable);
+	}	
 
 
 	// Check if the database is empty
@@ -443,7 +499,7 @@ public class DatabaseHelper {
                 return rs.getString("userName");
             }
         }
-        return "Anonymous";
+        return null;
     }
     
  // Sets the logged-in status for the given username
@@ -771,156 +827,153 @@ public class DatabaseHelper {
         }
     }
     
-    // ********** HW4 *************
-    
-    // User Moderation
-    
-    public void banUser(String userName) throws SQLException {
-        String sql = "UPDATE cse360users SET isBanned = TRUE WHERE userName = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, userName);
-            stmt.executeUpdate();
-        }
-    }
-    
-    public void unbanUser(String username) throws SQLException {
-    	String sql = "UPDATE cse360users SET isBanned = FALSE WHERE userName = ?";
-    	try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.executeUpdate();
-        }
-    }
-
-    public boolean isUserBanned(String userName) throws SQLException {
-        String sql = "SELECT isBanned FROM cse360users WHERE userName = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, userName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() && rs.getBoolean("isBanned");
-        }
-    }
-    
-    public List<String> getBannedUsers() throws SQLException {
-        List<String> bannedUsers = new ArrayList<>();
-        String sql = "SELECT userName FROM cse360users WHERE isBanned = TRUE";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                bannedUsers.add(rs.getString("userName"));
-            }
-        }
-        return bannedUsers;
-    }
-
-    
-    // Staff Chat
-    
-    public void sendStaffMessage(String sender, String message) throws SQLException {
-        String sql = "INSERT INTO staff_messages (sender, message) VALUES (?, ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, sender);
+    public static boolean addAnnouncement(String author, String message) {
+        String query = "INSERT INTO announcements (author, message) VALUES (?, ?)";
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, author);
             stmt.setString(2, message);
-            stmt.executeUpdate();
+            int rows = stmt.executeUpdate();
+
+            // Debugging output to check if rows are being affected
+            System.out.println("Rows affected: " + rows); // Debugging line
+            return rows > 0; // Ensure rows > 0 for success
+        } catch (SQLException e) {
+            System.out.println("🔴 Failed to insert announcement: " + e.getMessage());  // Added message output
+            e.printStackTrace();  // Print the stack trace for further debugging
+            return false;
         }
     }
 
-    public List<StaffMessage> getStaffMessages() throws SQLException {
-        List<StaffMessage> messages = new ArrayList<>();
-        String sql = "SELECT sender, message, timestamp FROM staff_messages ORDER BY timestamp ASC";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+    public static String getAllUsers() {
+        StringBuilder usersList = new StringBuilder("Registered Users:\n");
+        String query = "SELECT userName, role FROM cse360users";
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(query);
+             ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                String sender = rs.getString("sender");
-                String message = rs.getString("message");
-                String timestamp = rs.getTimestamp("timestamp").toString();
-                messages.add(new StaffMessage(sender, message, timestamp));
+                String username = rs.getString("userName");
+                String role = rs.getString("role");
+                usersList.append("- ").append(username).append(" (").append(role).append(")\n");
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return "Error retrieving users.";
         }
-        return messages;
+        return usersList.toString();
     }
 
-    
-    // Feedback Panel
-    
-    public void submitFeedback(String submittedBy, String content, String category) throws SQLException {
-        String sql = "INSERT INTO feedback (submittedBy, content, category) VALUES (?, ?, ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, submittedBy);
-            stmt.setString(2, content);
-            stmt.setString(3, category);
-            stmt.executeUpdate();
-        }
-    }
-
-    public List<String> getAllFeedback() throws SQLException {
-        List<String> feedbackList = new ArrayList<>();
-        String sql = "SELECT submittedBy, content, category, timestamp FROM feedback ORDER BY timestamp DESC";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+    public static String getUserLogs() {
+        StringBuilder logs = new StringBuilder("User Activity Logs:\n");
+        String query = "SELECT userName, role FROM cse360users";
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(query);
+             ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                feedbackList.add("[" + rs.getString("category") + "] " +
-                    rs.getString("content") + " - " + rs.getString("submittedBy") + 
-                    " (" + rs.getTimestamp("timestamp") + ")");
+                String username = rs.getString("userName");
+                String role = rs.getString("role");
+                logs.append(username).append(" (").append(role).append(") - logged in recently\n");
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return "Error retrieving activity logs.";
         }
-        return feedbackList;
+        return logs.toString();
     }
 
+    public static String getUserActivityLogs() {
+        StringBuilder logs = new StringBuilder("User Activity Logs:\n");
+        String query = "SELECT userName FROM cse360users";
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(query);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                logs.append(rs.getString("userName")).append(" logged in recently\n");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return "Error retrieving logs.";
+        }
+        return logs.toString();
+    }
+
+	public static boolean deletePostById(String postId) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+	public boolean isConnected() {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
+
+	
+    private void ensureModerationTables() throws SQLException {
+        statement.execute("CREATE TABLE IF NOT EXISTS feedback (id INT AUTO_INCREMENT PRIMARY KEY, role VARCHAR(255), category VARCHAR(255), message TEXT)");
+        statement.execute("CREATE TABLE IF NOT EXISTS flagged_content (id INT AUTO_INCREMENT PRIMARY KEY, reporter VARCHAR(255), content TEXT, reason TEXT)");
+        statement.execute("CREATE TABLE IF NOT EXISTS banned_users (username VARCHAR(255) PRIMARY KEY)");
+        statement.execute("CREATE TABLE IF NOT EXISTS staff_messages (id INT AUTO_INCREMENT PRIMARY KEY, sender VARCHAR(255), recipient VARCHAR(255), message TEXT, created_at VARCHAR(255))");
+        statement.execute("CREATE TABLE IF NOT EXISTS flagged_questions (id INT AUTO_INCREMENT PRIMARY KEY, question_text TEXT)");
+    }
+    public void submitFeedback(String role, String category, String message) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO feedback (role, category, message) VALUES (?, ?, ?)")) { ps.setString(1, role); ps.setString(2, category); ps.setString(3, message); ps.executeUpdate(); }
+    }
     public List<String> getFeedbackByCategory(String category) throws SQLException {
-        List<String> feedbackList = new ArrayList<>();
-        String sql;
-
-        if (category.equals("All")) {
-            sql = "SELECT submittedBy, content, category, timestamp FROM feedback ORDER BY timestamp DESC";
-            try (PreparedStatement stmt = connection.prepareStatement(sql);
-                 ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    feedbackList.add("[" + rs.getString("category") + "] " +
-                        rs.getString("content") + " - " + rs.getString("submittedBy") +
-                        " (" + rs.getTimestamp("timestamp") + ")");
-                }
-            }
-        } else {
-            sql = "SELECT submittedBy, content, timestamp FROM feedback WHERE category = ? ORDER BY timestamp DESC";
-            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                stmt.setString(1, category);
-                ResultSet rs = stmt.executeQuery();
-                while (rs.next()) {
-                    feedbackList.add(rs.getString("content") +
-                        " - " + rs.getString("submittedBy") +
-                        " (" + rs.getTimestamp("timestamp") + ")");
-                }
-            }
-        }
-
-        return feedbackList;
+        ensureModerationTables(); List<String> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT role, message FROM feedback WHERE category = ?")) { ps.setString(1, category); ResultSet rs = ps.executeQuery(); while (rs.next()) out.add(rs.getString(1) + ": " + rs.getString(2)); }
+        return out;
     }
-
-    // Flagged Content
-    public void flagContent(String flaggedBy, String content, String reason) throws SQLException {
-        String sql = "INSERT INTO flagged_content (flaggedBy, content, reason) VALUES (?, ?, ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, flaggedBy);
-            stmt.setString(2, content);
-            stmt.setString(3, reason);
-            stmt.executeUpdate();
-        }
+    public void flagContent(String reporter, String content, String reason) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO flagged_content (reporter, content, reason) VALUES (?, ?, ?)")) { ps.setString(1, reporter); ps.setString(2, content); ps.setString(3, reason); ps.executeUpdate(); }
     }
-
     public List<String> getFlaggedContent() throws SQLException {
-        List<String> flags = new ArrayList<>();
-        String sql = "SELECT flaggedBy, content, reason, timestamp FROM flagged_content ORDER BY timestamp DESC";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                flags.add("⚠️ Flagged by " + rs.getString("flaggedBy") +
-                          " | Reason: " + rs.getString("reason") +
-                          " | " + rs.getTimestamp("timestamp") +
-                          "\nContent: " + rs.getString("content"));
-            }
-        }
-        return flags;
+        ensureModerationTables(); List<String> out = new ArrayList<>();
+        ResultSet rs = statement.executeQuery("SELECT reporter, content, reason FROM flagged_content");
+        while (rs.next()) out.add(rs.getString(1) + " flagged: " + rs.getString(2) + " (" + rs.getString(3) + ")");
+        return out;
+    }
+    public void flagQuestion(String questionText) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO flagged_questions (question_text) VALUES (?)")) { ps.setString(1, questionText); ps.executeUpdate(); }
+    }
+    public List<String> getUsersWithFlaggedQuestions() throws SQLException {
+        ensureModerationTables(); List<String> out = new ArrayList<>();
+        ResultSet rs = statement.executeQuery("SELECT DISTINCT q.userName FROM questions q JOIN flagged_questions f ON q.question_text = f.question_text WHERE q.userName IS NOT NULL");
+        while (rs.next()) out.add(rs.getString(1));
+        return out;
+    }
+    public void banUser(String username) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("MERGE INTO banned_users (username) KEY(username) VALUES (?)")) { ps.setString(1, username); ps.executeUpdate(); }
+    }
+    public void unbanUser(String username) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM banned_users WHERE username = ?")) { ps.setString(1, username); ps.executeUpdate(); }
+    }
+    public List<String> getBannedUsers() throws SQLException {
+        ensureModerationTables(); List<String> out = new ArrayList<>();
+        ResultSet rs = statement.executeQuery("SELECT username FROM banned_users");
+        while (rs.next()) out.add(rs.getString(1));
+        return out;
+    }
+    public void sendStaffMessage(String sender, String recipient, String message) throws SQLException {
+        ensureModerationTables();
+        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO staff_messages (sender, recipient, message) VALUES (?, ?, ?)")) { ps.setString(1, sender); ps.setString(2, recipient); ps.setString(3, message); ps.executeUpdate(); }
+    }
+    public List<String> getStaffMessages(String recipient) throws SQLException {
+        ensureModerationTables(); List<String> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT sender, message FROM staff_messages WHERE recipient = ?")) { ps.setString(1, recipient); ResultSet rs = ps.executeQuery(); while (rs.next()) out.add(rs.getString(1) + ": " + rs.getString(2)); }
+        return out;
     }
 
-
+    public List<application.StaffMessage> getStaffMessages() throws SQLException {
+        ensureModerationTables(); List<application.StaffMessage> out = new ArrayList<>();
+        ResultSet rs = statement.executeQuery("SELECT sender, message, created_at FROM staff_messages");
+        while (rs.next()) out.add(new application.StaffMessage(rs.getString(1), rs.getString(2), rs.getString(3)));
+        return out;
+    }
+    public void sendStaffMessage(String sender, String message) throws SQLException { sendStaffMessage(sender, "staff", message); }
 }

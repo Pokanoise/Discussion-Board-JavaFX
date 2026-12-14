@@ -1,7 +1,7 @@
 package application;
 
 public class StaffMessage {
-	
+    
     private String sender;
     private String message;
     private String timestamp;

@@ -75,6 +75,9 @@ public class UserLoginPage {
                             case "instructor":
                                 new InstructorHomePage(databaseHelper, user).show(primaryStage);
                                 break;
+                            case "staff":
+                                new StaffHomePage(databaseHelper, user).show(primaryStage);
+                                break;
                             default:
                                 errorLabel.setText("Unknown role: " + role);
                                 break;

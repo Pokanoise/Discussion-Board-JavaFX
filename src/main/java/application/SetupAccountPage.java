@@ -2,8 +2,6 @@ package application;
 
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import java.sql.SQLException;
@@ -23,10 +21,6 @@ public class SetupAccountPage {
     }
 
     public void show(Stage primaryStage) {
-        // Load welcome image
-        Image newUserImage = new Image(getClass().getResourceAsStream("/image/New_User_Welcome_Page.png"));
-        ImageView backgroundView = new ImageView(newUserImage);
-
         StackPane stackPane = new StackPane();
 
         TextField userNameField = new TextField();
@@ -65,16 +59,28 @@ public class SetupAccountPage {
 
             try {
                 if (!databaseHelper.doesUserExist(userName)) {
-                    if (databaseHelper.validateInvitationCode(code)) {
-                        // Default all new users to "student"
-                        User user = new User(userName, password, "student");
-                        databaseHelper.register(user);
-                        databaseHelper.setLoggedIn(userName);
+                    
+                    // ✅ Determine role based on whether this is the first user
+                    boolean isFirstUser = databaseHelper.isDatabaseEmpty();
+                    String role = isFirstUser ? "admin" : "student";
 
-                        new StudentHomePage(databaseHelper, user).show(primaryStage);
-                    } else {
+                    // ✅ If not first user, check invitation code
+                    if (!isFirstUser && !databaseHelper.validateInvitationCode(code)) {
                         errorLabel.setText("Invalid or expired invitation code.");
+                        return;
                     }
+
+                    User user = new User(userName, password, role);
+                    databaseHelper.register(user);
+                    databaseHelper.setLoggedIn(userName);
+
+                    if (role.equals("admin")) {
+                        showAlert("Admin Created", "You are the first user and have been assigned as admin.");
+                        new AdminHomePage(databaseHelper, user).show(primaryStage);
+                    } else {
+                        new StudentHomePage(databaseHelper, user).show(primaryStage);
+                    }
+
                 } else {
                     errorLabel.setText("Username already exists. Please choose another.");
                 }
@@ -85,16 +91,18 @@ public class SetupAccountPage {
             }
         });
 
+
         VBox layout = new VBox(10);
         layout.setStyle("-fx-padding: 20; -fx-alignment: center;");
         layout.getChildren().addAll(userNameField, passwordField, inviteCodeField, setupButton, errorLabel);
 
-        stackPane.getChildren().addAll(backgroundView, layout);
+        stackPane.getChildren().add(layout); // ✅ This fixes the blank screen
 
         primaryStage.setScene(new Scene(stackPane, 800, 400));
         primaryStage.setTitle("Create New Account");
         primaryStage.show();
     }
+
 
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -104,4 +112,3 @@ public class SetupAccountPage {
         alert.showAndWait();
     }
 }
-
