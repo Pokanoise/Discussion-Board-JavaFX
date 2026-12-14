@@ -1,6 +1,8 @@
 # Discussion Board (JavaFX)
 
 A student discussion board desktop app built with JavaFX and an embedded H2 database. Students and admins log in with role based accounts, post questions, answer each other, and manage invitations.
+[Live demo](https://pokanoise.github.io/Discussion-Board-JavaFX/)
+
 
 ## Features
 
