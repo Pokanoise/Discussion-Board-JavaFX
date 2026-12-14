@@ -54,4 +54,4 @@ The compile was checked with Maven in a headless environment. The window itself 
 
 ## Credits
 
-Team project by Isaiah Thomas, liban-sanchez, YashMunshi, and Austin Franco, built on foundation starter code provided for the project.
+Team project by Isaiah Thomas, liban-sanchez, YashMunshi, and Austin Franco
