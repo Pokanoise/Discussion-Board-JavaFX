@@ -1,4 +1,4 @@
-module FoundationCode {
+module discussion.board {
 	requires javafx.controls;
 	requires java.sql;
 	

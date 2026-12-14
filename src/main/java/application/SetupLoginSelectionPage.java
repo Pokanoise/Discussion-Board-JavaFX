@@ -21,8 +21,10 @@ public class SetupLoginSelectionPage {
 
     public void show(Stage primaryStage) {
         
+    	Label instructionLabel = new Label("If you are an existing user, click Login. If you are new user, click Setup");
+    	instructionLabel.setStyle("-fx-font-size: 16px; -fx-padding: 10;");
     	// Buttons to select Login / Setup options that redirect to respective pages
-        Button setupButton = new Button("SetUp");
+        Button setupButton = new Button("Set Up");
         Button loginButton = new Button("Login");
         
         setupButton.setOnAction(a -> {
@@ -34,10 +36,10 @@ public class SetupLoginSelectionPage {
 
         VBox layout = new VBox(10);
         layout.setStyle("-fx-padding: 20; -fx-alignment: center;");
-        layout.getChildren().addAll(setupButton, loginButton);
+        layout.getChildren().addAll(instructionLabel, setupButton, loginButton);
 
         primaryStage.setScene(new Scene(layout, 800, 400));
-        primaryStage.setTitle("Account Setup");
+        primaryStage.setTitle("Welcome to the Discussion Board");
         primaryStage.show();
     }
 }

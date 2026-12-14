@@ -16,7 +16,7 @@ public class UserHomePage {
 	    layout.setStyle("-fx-alignment: center; -fx-padding: 20;");
 	    
 	    // Label to display Hello user
-	    Label userLabel = new Label("Hello, User!");
+	    Label userLabel = new Label("Hello,!");
 	    userLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
 	    layout.getChildren().add(userLabel);
@@ -25,6 +25,6 @@ public class UserHomePage {
 	    // Set the scene to primary stage
 	    primaryStage.setScene(userScene);
 	    primaryStage.setTitle("User Page");
-    	
-    }
+	            }
 }
+
