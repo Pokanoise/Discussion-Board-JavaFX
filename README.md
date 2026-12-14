@@ -1,5 +1,52 @@
-This is my personal repo containing the code for my project.
+# Discussion Board (JavaFX)
 
-Screencast: https://drive.google.com/file/d/1KtXWcljNl9rmGnTmTMK8lu27gmGBmqON/view?usp=sharing
+A student discussion board desktop app built with JavaFX and an embedded H2 database. Students and admins log in with role based accounts, post questions, answer each other, and manage invitations.
 
-Javadoc: https://drive.google.com/file/d/13qurMbH1RqKta3BbnVfTApZ-LjVrH21-/view?usp=sharing
+## Features
+
+- Role based users, including admin, student, instructor, reviewer, and staff roles
+- Login, account setup, and password evaluation
+- Questions and answers, with reviews and private messages
+- Invitations for bringing new users into the board
+- Admin home and user management, including banned user handling
+- H2 database layer for users, questions, and answers
+- Unit tests for the database helper, input validation, password rules, and users
+
+## Tech stack
+
+- Java 21
+- JavaFX for the desktop interface
+- H2 embedded database over JDBC
+- Maven for the build
+- JUnit and Mockito for tests
+
+## How to run
+
+You need JDK 21 or newer and Maven. The app is a desktop window, so run it on a machine with a display.
+
+```bash
+mvn javafx:run
+```
+
+Run the tests with:
+
+```bash
+mvn test
+```
+
+The compile was checked with Maven in a headless environment. The window itself was not launched there.
+
+## Project structure
+
+- `src/main/java/application` has the JavaFX pages and discussion board models.
+- `src/main/java/databasePart1` has the H2 database helper.
+- `src/test/java/application` has the unit tests.
+
+## Links
+
+- Screencast: [Watch the screencast](https://drive.google.com/file/d/1KtXWcljNl9rmGnTmTMK8lu27gmGBmqON/view?usp=sharing)
+- Javadoc: [Read the Javadoc](https://drive.google.com/file/d/13qurMbH1RqKta3BbnVfTApZ-LjVrH21-/view?usp=sharing)
+
+## Credits
+
+Built on foundation starter code provided for the project. I worked on the discussion board features, database layer, and pages on top of it with my team.
