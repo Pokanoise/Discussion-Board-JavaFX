@@ -13,10 +13,10 @@ import databasePart1.DatabaseHelper;
 
 public class StaffHomePage extends Application {
 
-    private ListView<String> bannedListView = new ListView<>();
-    private ListView<StaffMessage> staffChatView = new ListView<>();
-    private ListView<String> feedbackListView = new ListView<>();
-    private ListView<String> flaggedContentView = new ListView<>();
+    ListView<String> bannedListView = new ListView<>();
+    ListView<StaffMessage> staffChatView = new ListView<>();
+    ListView<String> feedbackListView = new ListView<>();
+    ListView<String> flaggedContentView = new ListView<>();
 
     DatabaseHelper databaseHelper = new DatabaseHelper();
     
@@ -108,7 +108,7 @@ public class StaffHomePage extends Application {
         loadDataIntoUI();
     }
 
-    private void loadDataIntoUI() {
+    void loadDataIntoUI() {
         try {
             databaseHelper.connectToDatabase();
 
@@ -141,7 +141,7 @@ public class StaffHomePage extends Application {
 
 
 
-    private void unbanUser() {
+    void unbanUser() {
         String selectedUser = bannedListView.getSelectionModel().getSelectedItem();
         if (selectedUser != null) {
             try {
@@ -154,7 +154,7 @@ public class StaffHomePage extends Application {
         }
     }
 
-    private void sendMessage(String message) {
+    void sendMessage(String message) {
         if (!message.isEmpty()) {
             try {
                 String name = "Isaiah";
@@ -169,7 +169,7 @@ public class StaffHomePage extends Application {
     }
 
 
-    private void filterFeedback(String category) {
+    void filterFeedback(String category) {
         try {
             List<String> filteredFeedback = databaseHelper.getFeedbackByCategory(category);
             feedbackListView.getItems().clear();
@@ -224,7 +224,7 @@ public class StaffHomePage extends Application {
         }
     }
 
-    private void registerUserIfNotExist(String userName) throws SQLException {
+    void registerUserIfNotExist(String userName) throws SQLException {
         if (!databaseHelper.doesUserExist(userName)) {
             User newUser = new User(userName, "password123", "student"); // Adjust password and role as needed
             databaseHelper.register(newUser);

@@ -10,7 +10,7 @@ A student discussion board desktop app built with JavaFX and an embedded H2 data
 - Invitations for bringing new users into the board
 - Admin home and user management, including banned user handling
 - H2 database layer for users, questions, and answers
-- Unit tests for the database helper, input validation, password rules, and users
+- A staff page test plus automation testing harnesses for passwords, usernames, and reviewer requests
 
 ## Tech stack
 

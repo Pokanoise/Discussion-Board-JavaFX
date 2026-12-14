@@ -3,6 +3,9 @@ package application;
 import static org.junit.Assert.*;
 
 import org.junit.Before;
+import org.junit.BeforeClass;
+import javafx.application.Platform;
+import java.util.concurrent.CountDownLatch;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -13,6 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class StaffHomePageTest {
+    @BeforeClass public static void initToolkit() throws Exception { CountDownLatch latch = new CountDownLatch(1); try { Platform.startup(latch::countDown); } catch (IllegalStateException e) { latch.countDown(); } latch.await(); }
 
     private DatabaseHelper mockDatabaseHelper;
     private StaffHomePage staffHomePage;
