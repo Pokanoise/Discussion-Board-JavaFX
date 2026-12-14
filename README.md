@@ -8,9 +8,12 @@ A student discussion board desktop app built with JavaFX and an embedded H2 data
 - Login, account setup, and password evaluation
 - Questions and answers, with reviews and private messages
 - Invitations for bringing new users into the board
-- Admin home and user management, including banned user handling
+- Admin home and user management, including flagged user handling
+- Announcements for the whole board
+- Reviewer profiles and scorecards, plus instructor scorecards
+- Staff dashboard with flagged questions for moderation
 - H2 database layer for users, questions, and answers
-- A staff page test plus automation testing harnesses for passwords, usernames, and reviewer requests
+- Tests for staff and instructor flows, reviewer profiles, user roles, and regression checks, plus automation testing harnesses for passwords, usernames, and reviewer requests
 
 ## Tech stack
 
@@ -49,4 +52,4 @@ The compile was checked with Maven in a headless environment. The window itself 
 
 ## Credits
 
-Built on foundation starter code provided for the project. I worked on the discussion board features, database layer, and pages on top of it with my team.
+Team project by Isaiah Thomas, liban-sanchez, and YashMunshi, built on foundation starter code provided for the project.
